@@ -1,0 +1,35 @@
+import { betterAuth } from "better-auth";
+import { prismaAdapter } from "@better-auth/prisma-adapter";
+import { username } from "better-auth/plugins";
+import prisma from "./prisma.js";
+
+const auth = betterAuth({
+  baseURL: process.env.BETTER_AUTH_URL,
+  database: prismaAdapter(prisma, {
+    provider: "postgresql",
+  }),
+
+  advanced: {
+    database: {
+      generateId: "uuid",
+    },
+  },
+
+  user: {
+    fields: {
+      image: "avatarUrl",
+    },
+  },
+
+  emailAndPassword: {
+    enabled: true,
+  },
+
+  plugins: [
+    username({
+      displayUsername: false,
+    }),
+  ],
+});
+
+export default auth;
