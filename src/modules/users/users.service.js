@@ -50,3 +50,4 @@ export const updateMyProfile = async (userId, data) => {
     },
   });
 };
+// TODO: Add profile picture upload.

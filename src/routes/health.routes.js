@@ -1,7 +1,4 @@
 import { Router } from "express";
-
-import authorize from "../middlewares/authorize.middleware.js";
-import authenticate from "../middlewares/auth.middleware.js";
 const router = Router();
 
 router.get("/", (req, res) => {
