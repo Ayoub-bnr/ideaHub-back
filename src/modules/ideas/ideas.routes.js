@@ -8,6 +8,7 @@ import {
   ideaIdSchema,
   rejectIdeaSchema,
   featureIdeaSchema,
+  getApprovedIdeasSchema,
 } from "./ideas.validation.js";
 import {
   createIdea,
@@ -32,7 +33,7 @@ router.post(
   validate(createIdeaSchema),
   createIdea,
 );
-router.get("/", getApprovedIdeas);
+router.get("/", validate(getApprovedIdeasSchema), getApprovedIdeas);
 router.get("/mine", authenticate, authorize("Member", "Admin"), getMyIdeas);
 // Update an idea
 router.put(

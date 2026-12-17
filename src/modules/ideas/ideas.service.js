@@ -13,19 +13,56 @@ export const createIdea = async (ideaData, userId) => {
   return idea;
 };
 
-export const getApprovedIdeas = async () => {
+export const getApprovedIdeas = async (filters = {}) => {
+  const { search, category, sort = "recent" } = filters;
+
+  // Build the database filters dynamically
+  const where = {
+    status: "Approved",
+  };
+
+  // Search in the idea title or description
+  if (search) {
+    where.OR = [
+      {
+        title: {
+          contains: search,
+          mode: "insensitive",
+        },
+      },
+      {
+        description: {
+          contains: search,
+          mode: "insensitive",
+        },
+      },
+    ];
+  }
+
+  // Filter by category
+  if (category) {
+    where.category = category;
+  }
+
+  // Featured ideas always appear first
+  const orderBy = [
+    { isFeatured: "desc" },
+    ...(sort === "popular"
+      ? [{ votes: { _count: "desc" } }, { createdAt: "desc" }]
+      : [{ createdAt: "desc" }]),
+  ];
+
   const ideas = await prisma.idea.findMany({
-    where: {
-      status: "Approved",
+    where,
+    orderBy,
+    include: {
+      _count: {
+        select: {
+          votes: true,
+          comments: true,
+        },
+      },
     },
-    orderBy: [
-      {
-        isFeatured: "desc",
-      },
-      {
-        createdAt: "desc",
-      },
-    ],
   });
 
   return ideas;

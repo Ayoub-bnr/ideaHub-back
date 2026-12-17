@@ -25,9 +25,10 @@ export const createIdea = async (req, res, next) => {
     next(error);
   }
 };
+
 export const getApprovedIdeas = async (req, res, next) => {
   try {
-    const ideas = await getApprovedIdeasService();
+    const ideas = await getApprovedIdeasService(req.query);
 
     res.status(200).json({
       status: "success",
@@ -38,6 +39,7 @@ export const getApprovedIdeas = async (req, res, next) => {
     next(error);
   }
 };
+
 export const getApprovedIdeaById = async (req, res, next) => {
   try {
     const idea = await getApprovedIdeaByIdService(req.params.id);

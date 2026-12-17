@@ -91,3 +91,29 @@ export const featureIdeaSchema = z.object({
     })
     .strict(),
 });
+
+export const getApprovedIdeasSchema = z.object({
+  query: z
+    .object({
+      search: z
+        .string()
+        .trim()
+        .min(1, "Search cannot be empty")
+        .max(100, "Search cannot exceed 100 characters")
+        .optional(),
+
+      category: z
+        .string()
+        .trim()
+        .min(1, "Category cannot be empty")
+        .max(50, "Category cannot exceed 50 characters")
+        .optional(),
+
+      sort: z
+        .enum(["recent", "popular"], {
+          error: "Sort must be either recent or popular",
+        })
+        .optional(),
+    })
+    .strict(),
+});
