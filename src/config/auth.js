@@ -19,6 +19,14 @@ const auth = betterAuth({
     fields: {
       image: "avatarUrl",
     },
+    additionalFields: {
+      role: {
+        type: "string",
+        required: false,
+        defaultValue: "Member",
+        input: false,
+      },
+    },
   },
 
   emailAndPassword: {
