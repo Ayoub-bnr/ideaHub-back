@@ -58,7 +58,7 @@ model Vote {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   user User @relation(fields: [userId], references: [id])
-  idea Idea @relation(fields: [ideaId], references: [id])
+  idea Idea @relation(fields: [ideaId], references: [id], onDelete: Cascade)
 
   @@unique([userId, ideaId])
   @@map("votes")
@@ -70,10 +70,10 @@ model Comment {
   ideaId    String   @map("idea_id") @db.Uuid
   content   String   @db.Text
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(6)
 
   user User @relation(fields: [userId], references: [id])
-  idea Idea @relation(fields: [ideaId], references: [id])
+  idea Idea @relation(fields: [ideaId], references: [id], onDelete: Cascade)
 
   @@map("comments")
 }
