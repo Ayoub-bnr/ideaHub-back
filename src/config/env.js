@@ -12,6 +12,11 @@ const envSchema = z.object({
     .default("info"),
 
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
+
+  BETTER_AUTH_SECRET: z
+    .string()
+    .min(32, "BETTER_AUTH_SECRET must be at least 32 characters"),
+  BETTER_AUTH_URL: z.url("BETTER_AUTH_URL must be a valid URL"),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
@@ -27,6 +32,8 @@ const env = {
   nodeEnv: parsedEnv.data.NODE_ENV,
   logLevel: parsedEnv.data.LOG_LEVEL,
   databaseUrl: parsedEnv.data.DATABASE_URL,
+  betterAuthSecret: parsedEnv.data.BETTER_AUTH_SECRET,
+  betterAuthUrl: parsedEnv.data.BETTER_AUTH_URL,
 };
 
 export default env;

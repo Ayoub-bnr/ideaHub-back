@@ -273,4 +273,4 @@ The server uses Node.js watch mode to restart automatically when source files ch
 
 ---
 
-**IdeaHub Backend** — Built for the CSCC student community.
+**IdeaHub Backend** —

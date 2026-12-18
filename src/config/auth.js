@@ -2,9 +2,11 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { username } from "better-auth/plugins";
 import prisma from "./prisma.js";
+import env from "./env.js";
 
 const auth = betterAuth({
-  baseURL: process.env.BETTER_AUTH_URL,
+  baseURL: env.betterAuthUrl,
+  secret: env.betterAuthSecret,
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
