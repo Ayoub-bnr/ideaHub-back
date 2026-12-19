@@ -7,6 +7,8 @@ import env from "./env.js";
 const auth = betterAuth({
   baseURL: env.betterAuthUrl,
   secret: env.betterAuthSecret,
+  trustedOrigins: [env.clientUrl],
+
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),

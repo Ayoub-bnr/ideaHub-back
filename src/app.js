@@ -5,22 +5,32 @@ import routes from "./routes/index.js";
 import notFound from "./middlewares/not-found.middleware.js";
 import { toNodeHandler } from "better-auth/node";
 import auth from "./config/auth.js";
+import env from "./config/env.js";
 import errorHandler from "./middlewares/error.middleware.js";
+
 const app = express();
 
-// Security middleware
-app.all("/api/auth/*splat", toNodeHandler(auth));
+//Security headers
 app.use(helmet());
 
-// Cross-Origin Resource Sharing
-app.use(cors());
+// CORS
+app.use(
+  cors({
+    origin: env.clientUrl,
+    credentials: true,
+  }),
+);
 
-// Parse incoming JSON requests
+// Better Auth
+app.all("/api/auth/*splat", toNodeHandler(auth));
+
+//Parse incoming JSON requests
 app.use(express.json());
 
-// API routes
+// 5. API routes
 app.use("/api", routes);
 app.use(notFound);
 app.use(errorHandler);
+
 export default app;
 // TODO: Add rate limiting.
