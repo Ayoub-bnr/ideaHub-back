@@ -80,5 +80,5 @@ router.patch(
   updateIdeaFeature,
 );
 router.get("/pending", authenticate, authorize("Admin"), getPendingIdeas);
-router.get("/:id", getApprovedIdeaById);
+router.get("/:id", validate(ideaIdSchema), getApprovedIdeaById);
 export default router;
