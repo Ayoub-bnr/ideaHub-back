@@ -28,7 +28,7 @@ export const createIdea = async (req, res, next) => {
 
 export const getApprovedIdeas = async (req, res, next) => {
   try {
-    const ideas = await getApprovedIdeasService(req.query);
+    const ideas = await getApprovedIdeasService(req.validatedQuery);
 
     res.status(200).json({
       status: "success",
