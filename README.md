@@ -19,7 +19,8 @@ The backend API for **IdeaHub**, a student platform where members can share idea
 ### Authentication and Authorization
 
 - User registration and login.
-- Session-based authentication.
+- Session-based authentication using Better Auth.
+- Session management through secure authentication cookies.
 - Member and Admin roles.
 - Protected routes and role-based access control.
 
@@ -56,6 +57,18 @@ The backend API for **IdeaHub**, a student platform where members can share idea
 
 - View your profile.
 - Update your name, username, full name, and bio.
+- Normalize usernames to lowercase.
+- Check username uniqueness when updating profiles.
+
+### Security and Validation
+
+- Validate environment variables at application startup using Zod.
+- Validate incoming request data using Zod.
+- Configure CORS to allow the designated frontend origin.
+- Configure trusted origins for Better Auth.
+- Apply HTTP security headers using Helmet.
+- Centralized error handling with consistent API error responses.
+- Avoid exposing internal server errors to API clients.
 
 ## Project Setup
 
@@ -90,17 +103,35 @@ Create a `.env` file from the example:
 Copy-Item .env.example .env
 ```
 
-Configure the values in `.env`:
+Configure the environment variables in `.env`:
 
 ```env
 PORT=3000
 NODE_ENV=development
 LOG_LEVEL=debug
 BETTER_AUTH_URL="http://localhost:3000"
-DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/ideahub_db"
+BETTER_AUTH_SECRET="replace-with-your-own-secret"
+DATABASE_URL="postgresql://user:password@localhost:5432/ideahub_db"
+CLIENT_URL="http://localhost:5173"
 ```
 
-Replace `USER` and `PASSWORD` with your PostgreSQL credentials.
+Update the values according to your local environment:
+
+| Variable             | Description                                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------------- |
+| `PORT`               | API server port. Defaults to `3000`.                                                        |
+| `NODE_ENV`           | Application environment: `development`, `production`, or `test`. Defaults to `development`. |
+| `LOG_LEVEL`          | Logging level. Defaults to `info`.                                                          |
+| `BETTER_AUTH_URL`    | Base URL of the backend application.                                                        |
+| `BETTER_AUTH_SECRET` | Secret key used by Better Auth. Must contain at least 32 characters.                        |
+| `DATABASE_URL`       | PostgreSQL connection string.                                                               |
+| `CLIENT_URL`         | Frontend application URL. Defaults to `http://localhost:5173`.                              |
+
+Replace the database credentials with your own PostgreSQL credentials. Adjust the port if your PostgreSQL server uses a different one.
+
+Use a secure secret of at least 32 characters for `BETTER_AUTH_SECRET`.
+
+The application validates environment variables at startup and exits if the configuration is invalid.
 
 ### 4. Set up the database
 
@@ -142,6 +173,15 @@ Check whether the server is running:
 
 ```http
 GET /api/health
+```
+
+Expected response:
+
+```json
+{
+  "status": "success",
+  "message": "IdeaHub API is running"
+}
 ```
 
 ## API Documentation
@@ -219,13 +259,13 @@ GET /api/ideas?search=campus&category=Technology&sort=popular
 
 - Public endpoints can be accessed without authentication.
 - Protected endpoints require a valid authentication session.
+- Authentication is managed by Better Auth using session cookies.
 - Members can manage their own ideas and comments.
 - Administrators have additional moderation permissions.
 - Newly submitted ideas have the `Pending` status.
 - Only approved ideas are visible in the public feed.
 - Each user can vote only once per idea.
-
-Authentication is managed by Better Auth using session cookies.
+- Username updates are normalized to lowercase and checked for uniqueness.
 
 ## Project Structure
 
@@ -242,7 +282,6 @@ idea-back/
 │   ├── generated/
 │   ├── middlewares/
 │   ├── modules/
-│   │   ├── auth/
 │   │   ├── comments/
 │   │   ├── ideas/
 │   │   ├── users/
@@ -251,7 +290,6 @@ idea-back/
 │   ├── utils/
 │   ├── app.js
 │   └── server.js
-├── .env
 ├── .env.example
 ├── .gitignore
 ├── package.json
@@ -273,4 +311,4 @@ The server uses Node.js watch mode to restart automatically when source files ch
 
 ---
 
-**IdeaHub Backend** —
+**IdeaHub Backend**
