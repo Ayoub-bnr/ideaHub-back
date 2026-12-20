@@ -27,27 +27,59 @@ export const getMyProfile = async (userId) => {
   return user;
 };
 export const updateMyProfile = async (userId, data) => {
-  return prisma.user.update({
-    where: {
-      id: userId,
-    },
-    data: {
-      name: data.name,
-      username: data.username,
-      fullName: data.fullName,
-      bio: data.bio,
-    },
-    select: {
-      id: true,
-      name: true,
-      username: true,
-      email: true,
-      fullName: true,
-      bio: true,
-      avatarUrl: true,
-      role: true,
-      updatedAt: true,
-    },
-  });
+  const username = data.username?.trim().toLowerCase();
+
+  // Check whether another user already owns this username.
+  if (username) {
+    const existing = await prisma.user.findUnique({
+      where: { username },
+      select: { id: true },
+    });
+
+    if (existing && existing.id !== userId) {
+      const error = new Error("Username is already taken");
+      error.statusCode = 409;
+      throw error;
+    }
+  }
+
+  try {
+    return await prisma.user.update({
+      where: {
+        id: userId,
+      },
+      data: {
+        name: data.name,
+        username,
+        fullName: data.fullName,
+        bio: data.bio,
+      },
+      select: {
+        id: true,
+        name: true,
+        username: true,
+        email: true,
+        fullName: true,
+        bio: true,
+        avatarUrl: true,
+        role: true,
+        updatedAt: true,
+      },
+    });
+  } catch (err) {
+    if (
+      err.code === "P2002" &&
+      (Array.isArray(err.meta?.target)
+        ? err.meta.target.includes("username")
+        : String(err.meta?.target).toLowerCase().includes("username"))
+    ) {
+      const error = new Error("Username is already taken");
+      error.statusCode = 409;
+      throw error;
+    }
+
+    throw err;
+  }
 };
+
 // TODO: Add profile picture upload.
